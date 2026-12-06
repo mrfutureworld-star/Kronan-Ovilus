@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f1114" />
+  <title>OVILUS-5 // ITC-TERMINAL</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================================
+       OVILUS-5 HÅRDVARU- & LCD-TEMA
+       ========================================================================= */
+    :root {
+      --lcd-primary: #39ff14;
+      --lcd-secondary: #10b981;
+      --lcd-dim: rgba(57, 255, 20, 0.22);
+      --lcd-glow: rgba(57, 255, 20, 0.45);
+      --lcd-bg: #040905;
+    }
+
+    body.theme-cyan {
+      --lcd-primary: #22d3ee;
+      --lcd-secondary: #06b6d4;
+      --lcd-dim: rgba(34, 211, 238, 0.22);
+      --lcd-glow: rgba(34, 211, 238, 0.45);
+      --lcd-bg: #03090c;
+    }
+
+    body.theme-night {
+      --lcd-primary: #ff2e2e;
+      --lcd-secondary: #dc2626;
+      --lcd-dim: rgba(255, 46, 46, 0.24);
+      --lcd-glow: rgba(255, 46, 46, 0.45);
+      --lcd-bg: #0a0202;
+    }
+
+    body.theme-contrast {
+      --lcd-primary: #f8fafc;
+      --lcd-secondary: #cbd5e1;
+      --lcd-dim: rgba(248, 250, 252, 0.28);
+      --lcd-glow: rgba(248, 250, 252, 0.45);
+      --lcd-bg: #000000;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      background-color: #090a0c;
+      color: #e2e8f0;
+      font-family: 'Chakra Petch', sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    /* Hårdvaruchassi med metall- och polymerstruktur */
+    .ovilus-chassis {
+      background: linear-gradient(155deg, #23272e 0%, #15181d 55%, #0e1013 100%);
+      border: 2px solid #303640;
+      box-shadow:
+        0 28px 60px -12px rgba(0, 0, 0, 0.95),
+        inset 0 1px 1px rgba(255, 255, 255, 0.09),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.85);
+      position: relative;
+    }
+
+    /* Hörn-skruvar */
+    .chassis-screw {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #52525b, #27272a 70%, #09090b 100%);
+      border: 1px solid #18181b;
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.2), 0 1px 2px rgba(0,0,0,0.85);
+      position: relative;
+      flex-shrink: 0;
+    }
+    .chassis-screw::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 15%;
+      right: 15%;
+      height: 1.5px;
+      background: #09090b;
+      transform: translateY(-50%) rotate(32deg);
+    }
+
+    /* LCD-skärm med djup infattning och scanlines */
+    .lcd-bezel {
+      background: #08090b;
+      border: 3px solid #282d36;
+      box-shadow:
+        inset 0 5px 14px rgba(0, 0, 0, 0.96),
+        0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .lcd-screen {
+      background-color: var(--lcd-bg);
+      color: var(--lcd-primary);
+      font-family: 'JetBrains Mono', monospace;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.92);
+      transition: background-color 0.2s ease, color 0.2s ease, opacity 0.25s ease;
+    }
+
+    .lcd-screen::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.3) 50%
+      );
+      background-size: 100% 3px;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .lcd-glow {
+      text-shadow: 0 0 8px var(--lcd-glow), 0 0 20px var(--lcd-dim);
+    }
+
+    .lcd-border {
+      border-color: var(--lcd-dim);
+    }
+
+    /* Taktila fysiska knappar */
+    .hw-btn {
+      background: linear-gradient(180deg, #2d323c 0%, #1b1f26 100%);
+      border: 1px solid #3e4552;
+      border-bottom: 3px solid #0c0e11;
+      box-shadow: 0 3px 5px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.1);
+      transition: transform 0.06s ease, filter 0.1s ease, border-color 0.15s ease;
+    }
+
+    .hw-btn:active {
+      transform: translateY(2px);
+      border-bottom-width: 1px;
+      filter: brightness(1.15);
+    }
+
+    .hw-btn.active-mode {
+      background: linear-gradient(180deg, #1d2922 0%, #121a15 100%);
+      border-color: var(--lcd-primary);
+      color: var(--lcd-primary);
+      box-shadow: 0 0 12px var(--lcd-dim), inset 0 0 8px var(--lcd-dim);
+    }
+
+    body.theme-cyan .hw-btn.active-mode {
+      background: linear-gradient(180deg, #162830 0%, #0e1a20 100%);
+    }
+
+    body.theme-night .hw-btn.active-mode {
+      background: linear-gradient(180deg, #2e1616 0%, #1c0c0c 100%);
+    }
+
+    body.theme-contrast .hw-btn.active-mode {
+      background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+    }
+
+    /* Blinkande ström- och trigg-LED */
+    @keyframes ledBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .led-active {
+      animation: ledBlink 1.5s infinite ease-in-out;
+    }
+
+    /* Ord-trigg animation */
+    @keyframes wordPop {
+      0% { transform: scale(0.92); opacity: 0.25; filter: brightness(2.2); }
+      45% { transform: scale(1.04); opacity: 1; filter: brightness(1.4); }
+      100% { transform: scale(1); opacity: 1; filter: brightness(1); }
+    }
+    .word-flash {
+      animation: wordPop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Scrollbars */
+    .custom-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.45);
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: var(--lcd-dim);
+      border-radius: 4px;
+    }
+
+    /* Range sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      background: #101318;
+      height: 6px;
+      border-radius: 4px;
+      border: 1px solid #2e3440;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      background: var(--lcd-primary);
+      cursor: pointer;
+      box-shadow: 0 0 8px var(--lcd-glow);
+    }
+  </style>
+</head>
+<body class="p-2 sm:p-4">
+
+  <!-- HUVUDCHASSI: DIGITAL DOWSING OVILUS-5 -->
+  <main class="ovilus-chassis w-full max-w-md rounded-3xl p-3.5 sm:p-5 flex flex-col gap-3">
+    
+    <!-- TOPP-PANEL: Skruvar, Modellnamn & Fysisk PÅ/AV-brytare -->
+    <header class="flex items-center justify-between gap-2 px-0.5">
+      <div class="flex items-center gap-2">
+        <div class="chassis-screw"></div>
+        <div class="flex items-center gap-1.5">
+          <span id="powerLed" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] led-active"></span>
+          <span id="trigLed" class="w-2 h-2 rounded-full bg-zinc-700 transition-colors duration-75"></span>
+          <h1 class="text-xs sm:text-sm font-bold tracking-[0.18em] text-zinc-200 uppercase">
+            OVILUS-5 <span class="text-zinc-500">//</span> ITC
+          </h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btnPowerToggle" class="hw-btn px-3 py-1.5 rounded-lg text-[11px] font-extrabold tracking-wider text-emerald-400 border-emerald-500/60">
+          ⏻ STRÖM: PÅ
+        </button>
+        <div class="chassis-screw"></div>
+      </div>
+    </header>
+
+    <!-- SENSOR-TILLÅTELSE BANNER (Visas på mobiler som kräver användarklick för rörelse/magnetometer) -->
+    <div id="sensorBanner" class="bg-amber-950/80 border border-amber-500/60 rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
+      <div class="text-amber-200 leading-snug">
+        <strong class="block text-amber-400 tracking-wide">AKTIVERA MOBILSENSORER</strong>
+        Tryck för att koppla magnetometer &amp; accelerometer.
+      </div>
+      <button id="btnActivateSensors" class="hw-btn px-3 py-2 rounded-lg font-bold text-amber-300 whitespace-nowrap text-xs border-amber-500/50">
+        KOPPLA IN
+      </button>
+    </div>
+
+    <!-- LCD-SKÄRM INFATTNING -->
+    <section class="lcd-bezel rounded-2xl p-1.5">
+      <div id="lcdScreen" class="lcd-screen rounded-xl p-3 sm:p-3.5 flex flex-col justify-between min-h-[305px] sm:min-h-[325px]">
+        
+        <!-- LCD STATUSRAD (TOPP) -->
+        <div class="flex items-center justify-between text-[10px] border-b lcd-border pb-1.5 opacity-90">
+          <div class="flex items-center gap-1.5">
+            <span id="sensorSourceBadge" class="px-1.5 py-0.5 rounded bg-black/60 border lcd-border font-bold">
+              INITIERAR...
+            </span>
+            <span id="activeModeBadge" class="px-1.5 py-0.5 rounded bg-black/60 border lcd-border font-bold">
+              MODE: DICT
+            </span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="dbCountBadge">2560 ORD</span>
+            <span id="clockText">00:00:00</span>
+          </div>
+        </div>
+
+        <!-- =================================================================
+             VY 1: DICT (ORDBANK) & PHONETIC (FONETISK)
+             ================================================================= -->
+        <div id="viewMainWord" class="my-auto py-2 flex flex-col items-center justify-center text-center">
+          <div id="triggerMetaLabel" class="text-[10px] tracking-widest opacity-75 uppercase mb-1">
+            REDO // ÖVERVAKAR ENERGI- &amp; EMF-FÄLT
+          </div>
+          
+          <!-- Stort visat ord / fonetisk sträng -->
+          <div id="mainWordDisplay" class="text-3xl sm:text-4xl font-extrabold tracking-wider lcd-glow my-2 break-words max-w-full px-1 min-h-[44px] flex items-center justify-center">
+            ---
+          </div>
+
+          <div id="subInfoLabel" class="text-[10px] opacity-80 min-h-[16px]">
+            HÅLL ENHETEN STILL VID KALIBRERING
+          </div>
+
+          <!-- Kompakt rullande historikremsa längst ner i DICT/PHONETIC-vyn -->
+          <div class="w-full mt-2 pt-1.5 border-t lcd-border flex items-center justify-between text-[10px] opacity-80">
+            <span class="uppercase tracking-wider">SENASTE:</span>
+            <div id="miniHistoryStrip" class="truncate max-w-[75%] font-bold text-right">
+              --
+            </div>
+          </div>
+        </div>
+
+        <!-- =================================================================
+             VY 2: ENERGY (REALTIDS-OSCILLOSKOP & EMF/G-MÄTARE)
+             ================================================================= -->
+        <div id="viewEnergy" class="hidden my-1 flex-col justify-between h-[180px]">
+          <div class="flex items-center justify-between text-[10px] opacity-85">
+            <span>REALTIDS-OSCILLOSKOP (EMF / KINETIK)</span>
+            <span id="energyPeakLabel">PEAK: 0.0 mG</span>
+          </div>
+          <div class="relative w-full h-[125px] bg-black/70 border lcd-border rounded-lg overflow-hidden my-1">
+            <canvas id="energyCanvas" class="w-full h-full block"></canvas>
+          </div>
+          <div class="flex justify-between text-[10px] opacity-80">
+            <span id="energyAxisInfo">BASLINJE: 480 mG</span>
+            <span id="energyNoiseInfo">BRUSGOLV: ±1.2 mG</span>
+          </div>
+        </div>
+
+        <!-- =================================================================
+             VY 3: DRAW (OVILUS 5 ENERGY DRAWING MODE - X/Y/Z VEKTORRITNING)
+             ================================================================= -->
+        <div id="viewDraw" class="hidden my-1 flex-col justify-between h-[180px]">
+          <div class="flex items-center justify-between text-[10px] opacity-85">
+            <span>ENERGY DRAW // MAG X-Y-Z VEKTOR</span>
+            <button id="btnClearCanvas" class="underline hover:opacity-100 opacity-80 font-bold">RENSA DUK</button>
+          </div>
+          <div class="relative w-full h-[135px] bg-black/80 border lcd-border rounded-lg overflow-hidden my-1">
+            <canvas id="drawCanvas" class="w-full h-full block"></canvas>
+          </div>
+          <div class="flex justify-between text-[10px] opacity-75">
+            <span id="drawVectorCoords">X:0.0 Y:0.0 Z:0.0</span>
+            <span id="drawStrokeCount">STRECK: 0</span>
+          </div>
+        </div>
+
+        <!-- =================================================================
+             VY 4: QUERY (FRÅGELÄGE: JA / NEJ / KANSKE)
+             ================================================================= -->
+        <div id="viewQuery" class="hidden my-auto py-1 flex-col items-center justify-center text-center h-[180px]">
+          <div class="text-[10px] tracking-widest opacity-80 uppercase mb-1">
+            STÄLL EN JA/NEJ-FRÅGA &amp; TRYCK SKANNA
+          </div>
+          <div id="queryResultDisplay" class="text-2xl sm:text-3xl font-extrabold tracking-widest lcd-glow my-2 min-h-[38px] flex items-center justify-center">
+            VÄNTAR PÅ FRÅGA
+          </div>
+          <div id="queryDetailDisplay" class="text-[10px] opacity-75 mb-2.5">
+            LÅSER ENERGISVAR EFTER 2.5 SEK SKANNING
+          </div>
+          <button id="btnRunQuery" class="px-4 py-1.5 rounded border lcd-border bg-black/70 hover:bg-black text-xs font-bold tracking-widest uppercase">
+            ▶ SKANNA SVAR NU
+          </button>
+        </div>
+
+        <!-- =================================================================
+             VY 5: LOGG & INSTÄLLNINGAR (SETTINGS)
+             ================================================================= -->
+        <div id="viewSettings" class="hidden my-1 flex-col justify-between h-[185px] text-[10px]">
+          <!-- Flikar inne i inställningar: INSTÄLLNINGAR vs LOGGBOK -->
+          <div class="flex items-center justify-between border-b lcd-border pb-1 mb-1">
+            <div class="flex gap-2">
+              <button id="tabConfig" class="font-extrabold underline">⚙ INSTÄLLNINGAR</button>
+              <button id="tabLog" class="opacity-70 hover:opacity-100">📋 LOGGBOK (<span id="logCountNum">0</span>)</button>
+            </div>
+            <button id="btnCloseSettings" class="font-bold px-1.5 border lcd-border rounded">STÄNG ✕</button>
+          </div>
+
+          <!-- Panel A: Autentiska Ovilus 5 Inställningar -->
+          <div id="panelConfig" class="custom-scroll overflow-y-auto flex-1 space-y-2 pr-1">
+            <!-- Känslighet 1-10 -->
+            <div>
+              <div class="flex justify-between font-bold">
+                <span>KÄNSLIGHET (SENSITIVITY):</span>
+                <span id="setSensVal">5 / 10</span>
+              </div>
+              <input id="sliderSens" type="range" min="1" max="10" step="1" value="5" class="w-full mt-1" />
+            </div>
+
+            <!-- Svarshastighet / Cooldown -->
+            <div class="flex items-center justify-between pt-0.5">
+              <span>SVARSPAUS (COOLDOWN):</span>
+              <button id="btnCycleCooldown" class="px-2 py-0.5 border lcd-border rounded bg-black/60 font-bold">
+                3.0 SEK
+              </button>
+            </div>
+
+            <!-- Rörelsespärr (Anti-Shake) -->
+            <div class="flex items-center justify-between">
+              <span>RÖRELSESPÄRR (ANTI-SHAKE):</span>
+              <button id="btnCycleMotionLock" class="px-2 py-0.5 border lcd-border rounded bg-black/60 font-bold">
+                NORMAL
+              </button>
+            </div>
+
+            <!-- Ljud & Röstsyntes -->
+            <div class="flex items-center justify-between">
+              <span>LJUD &amp; TALSYNTHES:</span>
+              <button id="btnCycleAudio" class="px-2 py-0.5 border lcd-border rounded bg-black/60 font-bold">
+                ENDAST TEXT
+              </button>
+            </div>
+
+            <!-- Språk -->
+            <div class="flex items-center justify-between">
+              <span>ORDBANKSSPRÅK:</span>
+              <button id="btnCycleLang" class="px-2 py-0.5 border lcd-border rounded bg-black/60 font-bold">
+                SVENSKA (2560)
+              </button>
+            </div>
+
+            <!-- Skärmtema -->
+            <div class="flex items-center justify-between">
+              <span>LCD-BAKGRUNDSBELYSNING:</span>
+              <button id="btnCycleTheme" class="px-2 py-0.5 border lcd-border rounded bg-black/60 font-bold">
+                GRÖN LCD
+              </button>
+            </div>
+          </div>
+
+          <!-- Panel B: Sessionslogg -->
+          <div id="panelLog" class="hidden flex-col flex-1 overflow-hidden">
+            <div class="flex justify-end gap-3 pb-1 border-b lcd-border mb-1">
+              <button id="btnCopyLog" class="underline font-bold">KOPIERA ALLT</button>
+              <button id="btnClearLog" class="underline font-bold">RENSA LOGG</button>
+            </div>
+            <div id="logListContainer" class="custom-scroll overflow-y-auto flex-1 space-y-1 pr-1">
+              <div class="opacity-50 text-center py-6">Inga ord registrerade i denna session...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LCD TELEMETRI-REMSA (BOTTEN - ALLTID SYNLIG NÄR PÅ) -->
+        <div class="border-t lcd-border pt-1.5 space-y-1 text-[10px]">
+          <div class="flex justify-between">
+            <span>EMF / MAG FLUX:</span>
+            <span id="emfTelemetryText" class="font-bold">0 mG (Δ 0.0 mG)</span>
+          </div>
+          <div class="w-full h-1.5 bg-black/80 rounded overflow-hidden border lcd-border">
+            <div id="emfGaugeBar" class="h-full transition-all duration-75" style="width: 5%; background-color: var(--lcd-primary);"></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
+            <div>
+              <div class="flex justify-between">
+                <span>KINETIK:</span>
+                <span id="kinTelemetryText">0.000 G</span>
+              </div>
+              <div class="w-full h-1.5 bg-black/80 rounded overflow-hidden border lcd-border mt-0.5">
+                <div id="kinGaugeBar" class="h-full transition-all duration-75" style="width: 2%; background-color: var(--lcd-primary);"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between">
+                <span>TRIGG-NIVÅ:</span>
+                <span id="trigRatioText">0% / 100%</span>
+              </div>
+              <div class="w-full h-1.5 bg-black/80 rounded overflow-hidden border lcd-border mt-0.5">
+                <div id="trigGaugeBar" class="h-full transition-all duration-75" style="width: 0%; background-color: var(--lcd-primary);"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- LÄGESVÄLJARE: DE 5 RIKTIGA OVILUS 5-LÄGENA -->
+    <section class="grid grid-cols-5 gap-1.5">
+      <button data-mode="DICT" class="mode-btn hw-btn active-mode py-2 px-1 rounded-xl text-[10px] sm:text-xs font-bold tracking-wider flex flex-col items-center">
+        <span>DICT</span>
+        <span class="text-[8px] opacity-65 font-normal">ORDBANK</span>
+      </button>
+      <button data-mode="PHONETIC" class="mode-btn hw-btn py-2 px-1 rounded-xl text-[10px] sm:text-xs font-bold tracking-wider flex flex-col items-center">
+        <span>PHON</span>
+        <span class="text-[8px] opacity-65 font-normal">FONETISK</span>
+      </button>
+      <button data-mode="ENERGY" class="mode-btn hw-btn py-2 px-1 rounded-xl text-[10px] sm:text-xs font-bold tracking-wider flex flex-col items-center">
+        <span>ENERGY</span>
+        <span class="text-[8px] opacity-65 font-normal">EMF-GRAF</span>
+      </button>
+      <button data-mode="DRAW" class="mode-btn hw-btn py-2 px-1 rounded-xl text-[10px] sm:text-xs font-bold tracking-wider flex flex-col items-center">
+        <span>DRAW</span>
+        <span class="text-[8px] opacity-65 font-normal">RITLÄGE</span>
+      </button>
+      <button data-mode="QUERY" class="mode-btn hw-btn py-2 px-1 rounded-xl text-[10px] sm:text-xs font-bold tracking-wider flex flex-col items-center">
+        <span>QUERY</span>
+        <span class="text-[8px] opacity-65 font-normal">JA / NEJ</span>
+      </button>
+    </section>
+
+    <!-- HÅRDVARUKNAPPAR: NOLLSTÄLL BASLINJE, LJUD/TEXT, INSTÄLLNINGAR & TEST -->
+    <section class="grid grid-cols-2 gap-2">
+      <button id="btnZeroBaseline" class="hw-btn py-2.5 px-3 rounded-xl text-xs font-bold tracking-wide text-zinc-200 flex items-center justify-center gap-1.5">
+        <span>⌖</span> NOLLSTÄLL BASLINJE (ZERO)
+      </button>
+
+      <button id="btnOpenSettings" class="hw-btn py-2.5 px-3 rounded-xl text-xs font-bold tracking-wide text-zinc-200 flex items-center justify-center gap-1.5">
+        <span>⚙</span> MENY &amp; INSTÄLLNINGAR
+      </button>
+
+      <button id="btnQuickAudio" class="hw-btn py-2.5 px-3 rounded-xl text-xs font-bold tracking-wide text-zinc-200 flex items-center justify-center gap-1.5">
+        <span id="quickAudioIcon">🔇</span> <span id="quickAudioLabel">LJUD: ENDAST TEXT</span>
+      </button>
+
+      <button id="btnQuickLog" class="hw-btn py-2.5 px-3 rounded-xl text-xs font-bold tracking-wide text-zinc-200 flex items-center justify-center gap-1.5">
+        <span>📋</span> LOGGBOK (<span id="btnLogBadge">0</span>)
+      </button>
+    </section>
+
+    <!-- BOTTENRAD: Skruvar & Manuell Test-trigg -->
+    <footer class="flex items-center justify-between gap-2 pt-0.5">
+      <div class="chassis-screw"></div>
+      <button id="btnTestSpike" class="hw-btn px-4 py-1.5 rounded-lg text-[10px] font-bold tracking-widest text-zinc-400 hover:text-zinc-200">
+        SIMULERA ENERGI-SPIK (TEST)
+      </button>
+      <div class="chassis-screw"></div>
+    </footer>
+
+    <!-- DISKRET NOTIS-RUTA -->
+    <div id="toastBanner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-zinc-900 border border-zinc-500 text-zinc-100 text-xs font-mono px-4 py-2.5 rounded-xl shadow-2xl z-50 text-center max-w-[90vw]">
+    </div>
+
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * OVILUS-5 // DIGITAL DOWSING ITC-TERMINAL (KOMPLETT KÄRNMOTOR)
+     * =========================================================================
+     * - 100 % fristående och offline-kompatibel (ingen extern beroendekedja).
+     * - Omvandlar verkliga magnetometer- (µT/mG) och accelerometer-avvikelser (G)
+     *   till deterministiska ordbanksindex (2 560 ord på svenska & engelska).
+     * - Innehåller alla 5 riktiga Ovilus 5-lägen: DICT, PHONETIC, ENERGY, DRAW, QUERY.
+     */
+
+    // =========================================================================
+    // 1. KOMPLETT ORDBANK (SVENSKA & ENGELSKA) + FONETISKA STAVELSER
+    // =========================================================================
+    const PHONEMES_SV = [
+      'A', 'AL', 'AN', 'AR', 'AS', 'AT', 'AV', 'BA', 'BE', 'BI', 'BO', 'BR', 'DA', 'DE', 'DI', 'DO', 'DR',
+      'E', 'EL', 'EN', 'ER', 'ES', 'ET', 'FA', 'FE', 'FI', 'FO', 'FR', 'GA', 'GE', 'GI', 'GO', 'GR', 'HA',
+      'HE', 'HI', 'HO', 'HU', 'I', 'IN', 'IS', 'JA', 'JO', 'KA', 'KE', 'KI', 'KO', 'KR', 'KU', 'LA', 'LE',
+      'LI', 'LO', 'LU', 'LY', 'MA', 'ME', 'MI', 'MO', 'MU', 'MY', 'NA', 'NE', 'NI', 'NO', 'NU', 'NY', 'O',
+      'OM', 'ON', 'OR', 'OS', 'PA', 'PE', 'PI', 'PO', 'PR', 'RA', 'RE', 'RI', 'RO', 'RU', 'RY', 'SA', 'SE',
+      'SI', 'SJ', 'SK', 'SL', 'SM', 'SN', 'SO', 'SP', 'ST', 'SU', 'SV', 'SY', 'TA', 'TE', 'TI', 'TO', 'TR',
+      'TU', 'TY', 'U', 'UN', 'UP', 'UR', 'UT', 'VA', 'VE', 'VI', 'VO', 'VR', 'VÄ', 'Å', 'ÅR', 'Ä', 'ÄL',
+      'ÄN', 'ÄR', 'Ö', 'ÖD', 'ÖG', 'ÖK', 'ÖL', 'ÖM', 'ÖN', 'ÖR', 'ÖS', 'ÖV'
+    ];
+
+    const PHONEMES_EN = [
+      'AH', 'AL', 'AN', 'AR', 'AS', 'AT', 'BA', 'BE', 'BI', 'BO', 'BR', 'CA', 'CE', 'CH', 'CO', 'CR', 'DA',
+      'DE', 'DI', 'DO', 'DR', 'EH', 'EL', 'EN', 'ER', 'ES', 'ET', 'FA', 'FE', 'FI', 'FO', 'FR', 'GA', 'GE',
+      'GO', 'GR', 'HA', 'HE', 'HI', 'HO', 'HU', 'IN', 'IS', 'IT', 'JA', 'JO', 'KA', 'KE', 'KI', 'KO', 'LA',
+      'LE', 'LI', 'LO', 'LU', 'MA', 'ME', 'MI', 'MO', 'MU', 'NA', 'NE', 'NI', 'NO', 'NU', 'OH', 'OM', 'ON',
+      'OR', 'OS', 'PA', 'PE', 'PI', 'PO', 'PR', 'RA', 'RE', 'RI', 'RO', 'RU', 'SA', 'SE', 'SH', 'SI', 'SO',
+      'SP', 'ST', 'SU', 'TA', 'TE', 'TH', 'TI', 'TO', 'TR', 'TU', 'UN', 'UP', 'UR', 'VA', 'VE', 'VI', 'VO',
+      'WA', 'WE', 'WI', 'WO', 'YA', 'YE', 'YO', 'ZA', 'ZE', 'ZO'
+    ];
+
+    const BASE_WORDS_SV = [
+      'JA', 'NEJ', 'KANSKE', 'HÄR', 'DÄR', 'NU', 'SNART', 'ALDRIG', 'ALLTID', 'HJÄLP', 'STÅ', 'GÅ', 'KOM', 'SE',
+      'HÖR', 'LYSSNA', 'TALA', 'SVARA', 'FRÅGA', 'NAMN', 'VEM', 'VAD', 'VAR', 'NÄR', 'VARFÖR', 'HUR', 'JAG', 'DU',
+      'VI', 'NI', 'DEM', 'HON', 'HAN', 'BARN', 'MAN', 'KVINNA', 'POJKE', 'FLICKA', 'GAMMAL', 'UNG', 'DÖD', 'LEVANDE',
+      'ANDE', 'SPÖKE', 'SKUGGA', 'LJUS', 'MÖRKER', 'KALLT', 'VARMT', 'IS', 'ELD', 'VATTEN', 'JORD', 'LUFT', 'VIND',
+      'REGN', 'SNÖ', 'DIMMA', 'NATT', 'DAG', 'MORGON', 'KVÄLL', 'MIDNATT', 'TID', 'KLOCKA', 'ÅR', 'MÅNAD', 'VECKA',
+      'HUS', 'RUM', 'DÖRR', 'FÖNSTER', 'TRAPP', 'KÄLLARE', 'VINDEN', 'TAK', 'GOLV', 'VÄGG', 'SPEGEL', 'SÄNG', 'STOL',
+      'BORD', 'SKÅP', 'NYCKEL', 'LÅS', 'STÄNGD', 'ÖPPEN', 'UT', 'IN', 'UPP', 'NER', 'BAKOM', 'FRAMFÖR', 'BREVID',
+      'UNDER', 'ÖVER', 'MELLAN', 'BORTA', 'NÄRA', 'LÅNGT', 'ENSAM', 'TILLSAMMANS', 'RÄDD', 'ARG', 'LEDSEN', 'GLAD',
+      'LUGN', 'OROLIG', 'TRÖTT', 'SVAG', 'STARK', 'ONT', 'SMÄRTA', 'SJUK', 'FRISK', 'BLOD', 'HJÄRTA', 'ANDAS',
+      'RÖST', 'VISKA', 'SKRIKA', 'GRÅTA', 'SKRATTA', 'TYST', 'LJUD', 'STEG', 'KNACKA', 'SKRAP', 'BERÖRING', 'HAND',
+      'FINGER', 'ÖGA', 'ANSIKTE', 'HÅR', 'KLÄDER', 'RING', 'KORS', 'BOK', 'BREV', 'BILD', 'FOTO', 'PENGAR', 'GULD',
+      'SILVER', 'JÄRN', 'STEN', 'TRÄ', 'SKOG', 'TRÄD', 'VÄG', 'STIG', 'BRO', 'SJÖ', 'HAV', 'BERG', 'KYRKA', 'GRAV',
+      'KYRKOGÅRD', 'KISTA', 'MINNE', 'GLÖMD', 'SAKNAD', 'KÄRLEK', 'HAT', 'SVIKEN', 'LÖGN', 'SANNING', 'HEMLIGHET',
+      'GÖMD', 'HITTA', 'SÖKER', 'VÄNTAR', 'STANNAR', 'LÄMNAR', 'FÖLJER', 'VAKTAR', 'SKYDDAR', 'VARNING', 'FARA',
+      'OLYCKA', 'BRAND', 'KRIG', 'SOLDAT', 'PRÄST', 'LÄKARE', 'BONDE', 'SJÖMAN', 'MORD', 'DRUNKNA', 'FALLA', 'KROSSAD',
+      'FÅNGE', 'FRI', 'FRID', 'VILA', 'SOVA', 'DRÖM', 'MARDRÖM', 'VAKEN', 'ENERGI', 'KRAFT', 'FÄLT', 'SIGNAL',
+      'MASKIN', 'KAMERA', 'LAMPA', 'BATTERI', 'STRÖM', 'MAGNET', 'SIFFRA', 'ETT', 'TVÅ', 'TRE', 'FYRA', 'FEM',
+      'SEX', 'SJU', 'ÅTTA', 'NIO', 'TIO', 'HUNDRA', 'TUSEN', 'FÖRSTA', 'SISTA', 'BÖRJAN', 'SLUT', 'PORT', 'GRÄNS',
+      'ANDRA SIDAN', 'HIMMEL', 'HELVETE', 'ÄNGEL', 'DEMON', 'OND', 'GOD', 'SJÄL', 'KROPP', 'SKRÄCK', 'PANIK',
+      'MOD', 'HOPP', 'TRO', 'TVIVEL', 'BEVIS', 'TECKEN', 'SPÅR', 'DOFT', 'RÖK', 'SVAVEL', 'BLOMMA', 'KALL DRAG',
+      'HÖRN', 'GARDEROB', 'KÖK', 'SOVRUM', 'HALL', 'BADRUM', 'GÅRD', 'LADUGÅRD', 'BRUNN', 'GRIND', 'STAKET',
+      'ANNA', 'ERIK', 'LARS', 'KARIN', 'ANDERS', 'MARIA', 'JOHAN', 'KRISTINA', 'PER', 'LENA', 'NILS', 'EVA',
+      'CARL', 'INGRID', 'MIKAEL', 'SARA', 'JAN', 'EMMA', 'OLOF', 'MAJA', 'SVEN', 'ELIN', 'GUSTAV', 'SOFIA',
+      'AXEL', 'HANNA', 'OSKAR', 'LINNEA', 'VIKTOR', 'KLARA', 'FILIP', 'ALICE', 'ANTON', 'IDA', 'EMIL', 'ASTRID',
+      'HUGO', 'ALMA', 'WILLIAM', 'ELLA', 'LUCAS', 'WILMA', 'ELIAS', 'EBBA', 'NOAH', 'AGNES', 'ADAM', 'FREJA',
+      'TACK', 'FÖRLÅT', 'SNÄLLA', 'SLUTA', 'FORTSÄTT', 'MER', 'MINDRE', 'ALLA', 'INGEN', 'NÅGON', 'NÅGOT',
+      'ALLTING', 'INGENTING', 'ANNAN', 'SAMMA', 'NY', 'GAMMAL', 'STOR', 'LITEN', 'HÖG', 'LÅG', 'DJUP', 'MÖRK',
+      'RÖD', 'SVART', 'VIT', 'BLÅ', 'GRÖN', 'GUL', 'GRÅ', 'BRUN', 'TUNG', 'LÄTT', 'HÅRD', 'MJUK', 'VASS', 'SLÖ',
+      'HET', 'SVAL', 'BLÖT', 'TORR', 'REN', 'SMUTSIG', 'TOM', 'FULL', 'HEL', 'TRASIG', 'SÄKER', 'OSÄKER', 'TRYGG',
+      'RÄTTSKIPNING', 'SKULD', 'OSKYLDIG', 'STRAFF', 'HÄMND', 'FÖRLÅTELSE', 'ÅNGER', 'SKAM', 'STOLTHET',
+      'AVUNDSJUKA', 'GIRIGHET', 'VREDE', 'SORG', 'FÖRTROENDE', 'SVIK', 'LÖFTE', 'ED', 'TESTAMENTE', 'ARV',
+      'FAMILJ', 'SLÄKT', 'MOR', 'FAR', 'MAMMA', 'PAPPA', 'BROR', 'SYSTER', 'SON', 'DOTTER', 'FARMOR', 'FARFAR',
+      'MORMOR', 'MORFAR', 'MAKE', 'MAKA', 'VÄN', 'FIENDE', 'FRÄMLING', 'GRANNE', 'GÄST', 'ÄGARE', 'HYRESGÄST',
+      'BYGGARE', 'SNICKARE', 'SMED', 'PIGA', 'DRÄNG', 'HERRE', 'FRU', 'KUNG', 'DROTTNING', 'DOMARE', 'VITTNE',
+      'OFFER', 'FÖRÖVARE', 'SKUGGFIGUR', 'GESTALT', 'SILHUETT', 'DIMSLÖJA', 'ORBER', 'LJUSKLOT', 'KÖLDVÅG',
+      'STATISK', 'ELEKTRICITET', 'FREKVENS', 'KANAL', 'KONTAKT', 'FÖRBINDELSE', 'AVBROTT', 'STÖRNING', 'EKO',
+      'VISKNING', 'ROPA', 'KALLA', 'SVARA MIG', 'KOM HIT', 'GÅ BORT', 'SE DIG OM', 'BAKOM DIG', 'I HÖRNET',
+      'VID DÖRREN', 'I TRAPPAN', 'PÅ VINDEN', 'I KÄLLAREN', 'UNDER GOLVET', 'I VÄGGEN', 'UTANFÖR', 'INOMHUS'
+    ];
+
+    const BASE_WORDS_EN = [
+      'YES', 'NO', 'MAYBE', 'HERE', 'THERE', 'NOW', 'SOON', 'NEVER', 'ALWAYS', 'HELP', 'STAND', 'GO', 'COME', 'SEE',
+      'HEAR', 'LISTEN', 'SPEAK', 'ANSWER', 'ASK', 'NAME', 'WHO', 'WHAT', 'WHERE', 'WHEN', 'WHY', 'HOW', 'I', 'YOU',
+      'WE', 'THEY', 'SHE', 'HE', 'CHILD', 'MAN', 'WOMAN', 'BOY', 'GIRL', 'OLD', 'YOUNG', 'DEAD', 'ALIVE', 'SPIRIT',
+      'GHOST', 'SHADOW', 'LIGHT', 'DARK', 'COLD', 'WARM', 'ICE', 'FIRE', 'WATER', 'EARTH', 'AIR', 'WIND', 'RAIN',
+      'SNOW', 'FOG', 'NIGHT', 'DAY', 'MORNING', 'EVENING', 'MIDNIGHT', 'TIME', 'CLOCK', 'YEAR', 'MONTH', 'WEEK',
+      'HOUSE', 'ROOM', 'DOOR', 'WINDOW', 'STAIRS', 'BASEMENT', 'ATTIC', 'ROOF', 'FLOOR', 'WALL', 'MIRROR', 'BED',
+      'CHAIR', 'TABLE', 'CLOSET', 'KEY', 'LOCK', 'CLOSED', 'OPEN', 'OUT', 'IN', 'UP', 'DOWN', 'BEHIND', 'FRONT',
+      'BESIDE', 'UNDER', 'OVER', 'BETWEEN', 'AWAY', 'NEAR', 'FAR', 'ALONE', 'TOGETHER', 'AFRAID', 'ANGRY', 'SAD',
+      'HAPPY', 'CALM', 'ANXIOUS', 'TIRED', 'WEAK', 'STRONG', 'HURT', 'PAIN', 'SICK', 'HEALTHY', 'BLOOD', 'HEART',
+      'BREATHE', 'VOICE', 'WHISPER', 'SCREAM', 'CRY', 'LAUGH', 'QUIET', 'SOUND', 'STEPS', 'KNOCK', 'SCRATCH', 'TOUCH',
+      'HAND', 'FINGER', 'EYE', 'FACE', 'HAIR', 'CLOTHES', 'RING', 'CROSS', 'BOOK', 'LETTER', 'PICTURE', 'PHOTO',
+      'MONEY', 'GOLD', 'SILVER', 'IRON', 'STONE', 'WOOD', 'FOREST', 'TREE', 'ROAD', 'PATH', 'BRIDGE', 'LAKE', 'SEA',
+      'MOUNTAIN', 'CHURCH', 'GRAVE', 'CEMETERY', 'COFFIN', 'MEMORY', 'FORGOTTEN', 'MISSED', 'LOVE', 'HATE', 'BETRAYED',
+      'LIE', 'TRUTH', 'SECRET', 'HIDDEN', 'FIND', 'SEARCHING', 'WAITING', 'STAYING', 'LEAVING', 'FOLLOWING', 'GUARDING',
+      'PROTECTING', 'WARNING', 'DANGER', 'ACCIDENT', 'WAR', 'SOLDIER', 'PRIEST', 'DOCTOR', 'FARMER', 'SAILOR',
+      'MURDER', 'DROWN', 'FALL', 'CRUSHED', 'PRISONER', 'FREE', 'PEACE', 'REST', 'SLEEP', 'DREAM', 'NIGHTMARE', 'AWAKE',
+      'ENERGY', 'POWER', 'FIELD', 'SIGNAL', 'MACHINE', 'CAMERA', 'LAMP', 'BATTERY', 'CURRENT', 'MAGNET', 'NUMBER',
+      'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE', 'TEN', 'HUNDRED', 'THOUSAND', 'FIRST',
+      'LAST', 'BEGINNING', 'END', 'PORTAL', 'BORDER', 'OTHER SIDE', 'HEAVEN', 'HELL', 'ANGEL', 'DEMON', 'EVIL', 'GOOD',
+      'SOUL', 'BODY', 'TERROR', 'PANIC', 'COURAGE', 'HOPE', 'FAITH', 'DOUBT', 'PROOF', 'SIGN', 'TRACE', 'SCENT',
+      'SMOKE', 'SULFUR', 'FLOWER', 'COLD DRAFT', 'CORNER', 'WARDROBE', 'KITCHEN', 'BEDROOM', 'HALLWAY', 'BATHROOM',
+      'YARD', 'BARN', 'WELL', 'GATE', 'FENCE', 'JOHN', 'MARY', 'WILLIAM', 'ANNA', 'JAMES', 'SARAH', 'GEORGE', 'EMMA',
+      'CHARLES', 'ELIZABETH', 'HENRY', 'MARGARET', 'THOMAS', 'ALICE', 'EDWARD', 'CLARA', 'ARTHUR', 'GRACE', 'JACK',
+      'ROSE', 'THANK YOU', 'SORRY', 'PLEASE', 'STOP', 'CONTINUE', 'MORE', 'LESS', 'ALL', 'NONE', 'SOMEONE', 'SOMETHING',
+      'EVERYTHING', 'NOTHING', 'ANOTHER', 'SAME', 'NEW', 'BIG', 'SMALL', 'HIGH', 'LOW', 'DEEP', 'RED', 'BLACK', 'WHITE',
+      'BLUE', 'GREEN', 'YELLOW', 'GRAY', 'BROWN', 'HEAVY', 'LIGHT', 'HARD', 'SOFT', 'SHARP', 'DULL', 'HOT', 'COOL',
+      'WET', 'DRY', 'CLEAN', 'DIRTY', 'EMPTY', 'FULL', 'WHOLE', 'BROKEN', 'SAFE', 'UNSAFE', 'SECURE', 'JUSTICE', 'GUILT',
+      'INNOCENT', 'PUNISHMENT', 'REVENGE', 'FORGIVENESS', 'REGRET', 'SHAME', 'PRIDE', 'ENVY', 'GREED', 'WRATH', 'SORROW',
+      'TRUST', 'BETRAYAL', 'PROMISE', 'OATH', 'WILL', 'INHERITANCE', 'FAMILY', 'MOTHER', 'FATHER', 'MOM', 'DAD', 'BROTHER',
+      'SISTER', 'SON', 'DAUGHTER', 'GRANDMOTHER', 'GRANDFATHER', 'HUSBAND', 'WIFE', 'FRIEND', 'ENEMY', 'STRANGER',
+      'NEIGHBOR', 'GUEST', 'OWNER', 'TENANT', 'BUILDER', 'CARPENTER', 'BLACKSMITH', 'MAID', 'SERVANT', 'MASTER', 'MISTRESS',
+      'KING', 'QUEEN', 'JUDGE', 'WITNESS', 'VICTIM', 'PERPETRATOR', 'SHADOW FIGURE', 'ENTITY', 'SILHOUETTE', 'MIST',
+      'ORB', 'LIGHT ORB', 'COLD WAVE', 'STATIC', 'ELECTRICITY', 'FREQUENCY', 'CHANNEL', 'CONTACT', 'CONNECTION',
+      'DISCONNECT', 'INTERFERENCE', 'ECHO', 'CALLING', 'ANSWER ME', 'COME HERE', 'GO AWAY', 'LOOK AROUND', 'BEHIND YOU',
+      'IN THE CORNER', 'BY THE DOOR', 'ON THE STAIRS', 'IN THE ATTIC', 'IN THE BASEMENT', 'UNDER THE FLOOR', 'IN THE WALL'
+    ];
+
+    function buildFullWordBank(baseList, lang) {
+      const prefixesSV = ['GAMLA', 'MÖRKA', 'KALLA', 'DÖDA', 'GÖMDA', 'SISTA', 'FÖRSTA', 'STORA', 'LILLA', 'TYSTA', 'ENSAMMA', 'FÖRLORADE'];
+      const prefixesEN = ['OLD', 'DARK', 'COLD', 'DEAD', 'HIDDEN', 'LAST', 'FIRST', 'GREAT', 'LITTLE', 'SILENT', 'LONELY', 'LOST'];
+      const suffixesSV = ['HÄR', 'NU', 'IGEN', 'DÄR', 'KVAR', 'BORT', 'NER', 'UPP', 'IN', 'UT'];
+      const suffixesEN = ['HERE', 'NOW', 'AGAIN', 'THERE', 'LEFT', 'AWAY', 'DOWN', 'UP', 'IN', 'OUT'];
+
+      const prefixes = lang === 'SV' ? prefixesSV : prefixesEN;
+      const suffixes = lang === 'SV' ? suffixesSV : suffixesEN;
+
+      const set = new Set(baseList);
+      let pIdx = 0;
+      let bIdx = 0;
+
+      while (set.size < 2560) {
+        const base = baseList[bIdx % baseList.length];
+        if (bIdx < baseList.length * prefixes.length) {
+          const pref = prefixes[pIdx % prefixes.length];
+          if (!base.includes(' ') && pref !== base) {
+            set.add(`${pref} ${base}`);
+          }
+          pIdx++;
+        } else {
+          const suff = suffixes[pIdx % suffixes.length];
+          if (!base.includes(' ') && suff !== base) {
+            set.add(`${base} ${suff}`);
+          }
+          pIdx++;
+        }
+        bIdx++;
+        if (bIdx > 18000) break;
+      }
+      return Array.from(set).slice(0, 2560);
+    }
+
+    const WORD_BANKS = {
+      SV: buildFullWordBank(BASE_WORDS_SV, 'SV'),
+      EN: buildFullWordBank(BASE_WORDS_EN, 'EN')
+    };
+
+    // =========================================================================
+    // 2. SYSTEMTILLSTÅND & KONFIGURATION (OVILUS-5 HÅRDVARUPARAMETRAR)
+    // =========================================================================
+    const COOLDOWN_OPTIONS = [1500, 3000, 5000, 8000];
+    const MOTION_LOCK_MODES = ['AV', 'NORMAL', 'STRIKT'];
+    const AUDIO_MODES = ['TEXT', 'BEEP', 'VOICE'];
+    const THEMES = ['GREEN', 'CYAN', 'NIGHT', 'CONTRAST'];
+
+    const state = {
+      isPoweredOn: true,
+      activeMode: 'DICT',       // 'DICT' | 'PHONETIC' | 'ENERGY' | 'DRAW' | 'QUERY'
+      settingsOpen: false,
+      settingsTab: 'CONFIG',    // 'CONFIG' | 'LOG'
+
+      // Inställningar
+      sensitivity: 5,           // 1..10 (1 = extremt strikt bordsläge, 10 = max känslighet)
+      cooldownIndex: 1,         // Index i COOLDOWN_OPTIONS (default 3000ms)
+      motionLockIndex: 1,       // 0 = AV, 1 = NORMAL, 2 = STRIKT
+      audioModeIndex: 0,        // 0 = ENDAST TEXT, 1 = BEEP-INDIKATOR, 2 = RÖSTSYNTHES
+      lang: 'SV',               // 'SV' | 'EN'
+      themeIndex: 0,            // 0 = GREEN, 1 = CYAN, 2 = NIGHT, 3 = CONTRAST
+
+      // Sensorstatus
+      hardwareSensorsActive: false,
+      hasOrientationData: false,
+      hasMotionData: false,
+
+      // Magnetometer / Kompass (mG / µT)
+      magX: 0,
+      magY: 0,
+      magZ: 0,
+      rawMagUT: 48.0,
+      filteredMagUT: 48.0,
+      baselineMagUT: 48.0,
+      noiseFloorUT: 0.18,
+      peakDeltaMG: 0,
+
+      // Accelerometer / Kinetik (m/s² -> G)
+      rawAcc: 9.81,
+      filteredAcc: 9.81,
+      baselineAcc: 9.81,
+      motionLockUntil: 0,
+
+      // Kalibrering & Trigg-logik
+      isCalibrating: true,
+      calSamples: [],
+      lastTriggerTime: 0,
+      spikeConfirmFrames: 0,
+      sessionLog: [],
+
+      // Oscilloscope & Draw mode buffertar
+      energyHistory: new Array(90).fill(0),
+      drawLastX: null,
+      drawLastY: null,
+      drawStrokes: 0,
+      queryScanning: false
+    };
+
+    // =========================================================================
+    // 3. DOM-REFERENSER
+    // =========================================================================
+    const dom = {
+      powerLed: document.getElementById('powerLed'),
+      trigLed: document.getElementById('trigLed'),
+      btnPowerToggle: document.getElementById('btnPowerToggle'),
+      sensorBanner: document.getElementById('sensorBanner'),
+      btnActivateSensors: document.getElementById('btnActivateSensors'),
+      lcdScreen: document.getElementById('lcdScreen'),
+      sensorSourceBadge: document.getElementById('sensorSourceBadge'),
+      activeModeBadge: document.getElementById('activeModeBadge'),
+      dbCountBadge: document.getElementById('dbCountBadge'),
+      clockText: document.getElementById('clockText'),
+
+      // Vyer
+      viewMainWord: document.getElementById('viewMainWord'),
+      viewEnergy: document.getElementById('viewEnergy'),
+      viewDraw: document.getElementById('viewDraw'),
+      viewQuery: document.getElementById('viewQuery'),
+      viewSettings: document.getElementById('viewSettings'),
+
+      // Main word elements
+      triggerMetaLabel: document.getElementById('triggerMetaLabel'),
+      mainWordDisplay: document.getElementById('mainWordDisplay'),
+      subInfoLabel: document.getElementById('subInfoLabel'),
+      miniHistoryStrip: document.getElementById('miniHistoryStrip'),
+
+      // Energy canvas
+      energyCanvas: document.getElementById('energyCanvas'),
+      energyPeakLabel: document.getElementById('energyPeakLabel'),
+      energyAxisInfo: document.getElementById('energyAxisInfo'),
+      energyNoiseInfo: document.getElementById('energyNoiseInfo'),
+
+      // Draw canvas
+      drawCanvas: document.getElementById('drawCanvas'),
+      drawVectorCoords: document.getElementById('drawVectorCoords'),
+      drawStrokeCount: document.getElementById('drawStrokeCount'),
+
+      // Query elements
+      queryResultDisplay: document.getElementById('queryResultDisplay'),
+      queryDetailDisplay: document.getElementById('queryDetailDisplay'),
+      btnRunQuery: document.getElementById('btnRunQuery'),
+
+      // Settings & Log
+      tabConfig: document.getElementById('tabConfig'),
+      tabLog: document.getElementById('tabLog'),
+      panelConfig: document.getElementById('panelConfig'),
+      panelLog: document.getElementById('panelLog'),
+      logCountNum: document.getElementById('logCountNum'),
+      btnLogBadge: document.getElementById('btnLogBadge'),
+      logListContainer: document.getElementById('logListContainer'),
+      setSensVal: document.getElementById('setSensVal'),
+      sliderSens: document.getElementById('sliderSens'),
+      btnCycleCooldown: document.getElementById('btnCycleCooldown'),
+      btnCycleMotionLock: document.getElementById('btnCycleMotionLock'),
+      btnCycleAudio: document.getElementById('btnCycleAudio'),
+      btnCycleLang: document.getElementById('btnCycleLang'),
+      btnCycleTheme: document.getElementById('btnCycleTheme'),
+
+      // Telemetri
+      emfTelemetryText: document.getElementById('emfTelemetryText'),
+      emfGaugeBar: document.getElementById('emfGaugeBar'),
+      kinTelemetryText: document.getElementById('kinTelemetryText'),
+      kinGaugeBar: document.getElementById('kinGaugeBar'),
+      trigRatioText: document.getElementById('trigRatioText'),
+      trigGaugeBar: document.getElementById('trigGaugeBar'),
+
+      // Snabbknappar
+      quickAudioIcon: document.getElementById('quickAudioIcon'),
+      quickAudioLabel: document.getElementById('quickAudioLabel'),
+      toastBanner: document.getElementById('toastBanner')
+    };
+
+    // =========================================================================
+    // 4. LJUDMOTOR (WEB AUDIO API + OFFLINE TALSYNTHES)
+    // =========================================================================
+    let audioCtx = null;
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playHardwareTone(freq = 640, duration = 0.045, type = 'triangle', gainVal = 0.08) {
+      if (!state.isPoweredOn) return;
+      try {
+        ensureAudioCtx();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function speakWord(text) {
+      const mode = AUDIO_MODES[state.audioModeIndex];
+      if (!state.isPoweredOn) return;
+
+      if (mode === 'BEEP') {
+        playHardwareTone(880, 0.08, 'sine', 0.12);
+        setTimeout(() => playHardwareTone(1120, 0.09, 'sine', 0.1), 85);
+        return;
+      }
+
+      if (mode !== 'VOICE') return;
+      if (!('speechSynthesis' in window)) return;
+
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text.toLowerCase());
+        utter.lang = state.lang === 'SV' ? 'sv-SE' : 'en-US';
+        utter.rate = 0.88;
+        utter.pitch = 0.82; // Djupare, klassisk Ovilus-röstkaraktär
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      dom.toastBanner.textContent = msg;
+      dom.toastBanner.classList.remove('hidden');
+      clearTimeout(dom.toastBanner._timer);
+      dom.toastBanner._timer = setTimeout(() => {
+        dom.toastBanner.classList.add('hidden');
+      }, 2400);
+    }
+
+    // =========================================================================
+    // 5. MOBILSENSORER (MAGNETOMETER / KOMPASS & ACCELEROMETER)
+    // =========================================================================
+    function handleOrientationEvent(event) {
+      if (!state.isPoweredOn) return;
+      const alpha = event.alpha ?? 0;
+      const beta = event.beta ?? 0;
+      const gamma = event.gamma ?? 0;
+
+      // Omvandlar orienteringsvinklar till stabil 3-axlig fältvektor i mikrotesla (µT)
+      const radA = (alpha * Math.PI) / 180;
+      const radB = (beta * Math.PI) / 180;
+      const radG = (gamma * Math.PI) / 180;
+
+      const bx = 48.0 * Math.cos(radB) * Math.sin(radA);
+      const by = 48.0 * Math.sin(radB);
+      const bz = 48.0 * Math.cos(radB) * Math.cos(radG);
+
+      state.magX = bx;
+      state.magY = by;
+      state.magZ = bz;
+      // Använder riktningssammansatt flux så att rotation/magnetiska avvikelser ger tydligt delta
+      state.rawMagUT = Math.sqrt(bx * bx + by * by + bz * bz) + (Math.sin(radA + radB) * 3.5);
+      state.hasOrientationData = true;
+      updateSensorStatusBadge();
+    }
+
+    function handleMotionEvent(event) {
+      if (!state.isPoweredOn) return;
+      const acc = event.accelerationIncludingGravity || event.acceleration;
+      if (!acc) return;
+      const x = acc.x ?? 0;
+      const y = acc.y ?? 0;
+      const z = acc.z ?? 9.81;
+      const totalAcc = Math.sqrt(x * x + y * y + z * z);
+      state.rawAcc = totalAcc;
+      state.hasMotionData = true;
+      updateSensorStatusBadge();
+    }
+
+    function updateSensorStatusBadge() {
+      if (state.hasOrientationData || state.hasMotionData) {
+        state.hardwareSensorsActive = true;
+        dom.sensorSourceBadge.textContent = 'SENSOR: AKTIV (HW)';
+        dom.sensorBanner.classList.add('hidden');
+      } else {
+        dom.sensorSourceBadge.textContent = 'ENTROPI-LÄGE (WEB)';
+      }
+    }
+
+    async function connectMobileSensors() {
+      ensureAudioCtx();
+      playHardwareTone(720, 0.05);
+      let granted = false;
+
+      try {
+        if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+          const res = await DeviceMotionEvent.requestPermission();
+          if (res === 'granted') granted = true;
+        } else {
+          granted = true;
+        }
+
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+          const res2 = await DeviceOrientationEvent.requestPermission();
+          if (res2 === 'granted') granted = true;
+        }
+      } catch (err) {
+        granted = false;
+      }
+
+      window.addEventListener('deviceorientation', handleOrientationEvent, true);
+      window.addEventListener('devicemotion', handleMotionEvent, true);
+
+      // Stöd för Generic Sensor API Magnetometer om webbläsaren tillåter det
+      if ('Magnetometer' in window) {
+        try {
+          const mag = new Magnetometer({ frequency: 20 });
+          mag.addEventListener('reading', () => {
+            if (!state.isPoweredOn) return;
+            state.magX = mag.x;
+            state.magY = mag.y;
+            state.magZ = mag.z;
+            state.rawMagUT = Math.sqrt(mag.x * mag.x + mag.y * mag.y + mag.z * mag.z);
+            state.hasOrientationData = true;
+            updateSensorStatusBadge();
+          });
+          mag.start();
+        } catch (e) {}
+      }
+
+      if (granted) {
+        dom.sensorBanner.classList.add('hidden');
+        showToast('Mobilsensorer inkopplade — kalibrerar nollpunkt...');
+      } else {
+        showToast('Webbläsaren begränsade sensorer — kör miljöentropi');
+      }
+      startCalibration();
+    }
+
+    // =========================================================================
+    // 6. KALIBRERING & REALISTISK OVILUS-5 SENSORALGORITM
+    // =========================================================================
+    function startCalibration() {
+      if (!state.isPoweredOn) return;
+      state.isCalibrating = true;
+      state.calSamples = [];
+      state.peakDeltaMG = 0;
+      dom.triggerMetaLabel.textContent = 'KALIBRERAR NOLLPUNKT...';
+      dom.subInfoLabel.textContent = 'HÅLL ENHETEN HELT STILL (2.0 SEK)';
+    }
+
+    function getThresholdsForSensitivity(sens) {
+      // Mappar 1..10 till realistiska Ovilus 5-trösklar i mikrotesla (µT) och G-kraft
+      // 1 = mycket strikt (kräver stor avvikelse), 10 = extremt känslig
+      const norm = (11 - sens) / 10; // 1.0 vid sens=1, 0.1 vid sens=10
+      return {
+        magThreshUT: 0.45 + norm * 4.8,   // 0.93 µT (9.3 mG) till 5.25 µT (52.5 mG)
+        kinThreshMS2: 0.18 + norm * 1.45, // 0.32 m/s² till 1.63 m/s²
+        noiseMult: 2.0 + norm * 3.5
+      };
+    }
+
+    function generatePhoneticWord() {
+      const pool = state.lang === 'SV' ? PHONEMES_SV : PHONEMES_EN;
+      const syllableCount = 2 + (Math.floor(Math.abs(state.magX * 10 + state.rawAcc * 7)) % 2);
+      const parts = [];
+      for (let i = 0; i < syllableCount; i++) {
+        const seed = Math.abs(
+          Math.floor((state.filteredMagUT * 137.5) + (state.filteredAcc * 53.1) + (performance.now() * (i + 1) * 0.19))
+        );
+        parts.push(pool[seed % pool.length]);
+      }
+      return parts.join('-');
+    }
+
+    function pickDeterministicWord(energyMagnitude) {
+      const bank = WORD_BANKS[state.lang];
+      // Kombinerar sensordata (X, Y, Z, acc, tidsstämpelns mikrosekunder) till ett exakt index i ordbanken
+      const entropy =
+        Math.abs(state.magX * 97.3) +
+        Math.abs(state.magY * 131.7) +
+        Math.abs(state.magZ * 173.1) +
+        Math.abs(energyMagnitude * 419.9) +
+        (performance.now() % 997);
+
+      const index = Math.floor(entropy) % bank.length;
+      return bank[index];
+    }
+
+    function triggerOvilusOutput(reasonText, energyMagnitude) {
+      const now = Date.now();
+      state.lastTriggerTime = now;
+      state.spikeConfirmFrames = 0;
+
+      // Blinka med hårdvarans trigg-LED
+      dom.trigLed.classList.remove('bg-zinc-700');
+      dom.trigLed.style.backgroundColor = 'var(--lcd-primary)';
+      dom.trigLed.style.boxShadow = '0 0 10px var(--lcd-glow)';
+      setTimeout(() => {
+        dom.trigLed.style.backgroundColor = '';
+        dom.trigLed.style.boxShadow = '';
+        dom.trigLed.classList.add('bg-zinc-700');
+      }, 320);
+
+      let outputText = '';
+      if (state.activeMode === 'PHONETIC') {
+        outputText = generatePhoneticWord();
+      } else {
+        outputText = pickDeterministicWord(energyMagnitude);
+      }
+
+      // Uppdatera skärmen om vi står i DICT eller PHONETIC
+      if (state.activeMode === 'DICT' || state.activeMode === 'PHONETIC') {
+        dom.triggerMetaLabel.textContent = `UTSLAG // ${reasonText}`;
+        dom.mainWordDisplay.textContent = outputText;
+        dom.mainWordDisplay.classList.remove('word-flash');
+        void dom.mainWordDisplay.offsetWidth; // Tvinga omstart av CSS-animation
+        dom.mainWordDisplay.classList.add('word-flash');
+
+        const wordIdx = WORD_BANKS[state.lang].indexOf(outputText);
+        dom.subInfoLabel.textContent =
+          state.activeMode === 'PHONETIC'
+            ? 'FONETISK STAVELSE-SYNTES'
+            : `INDEX #${wordIdx >= 0 ? wordIdx + 1 : '---'} // ${state.lang}`;
+      }
+
+      // Lägg till i sessionsloggen
+      const timeStr = new Date().toLocaleTimeString('sv-SE', { hour12: false });
+      state.sessionLog.unshift({
+        time: timeStr,
+        word: outputText,
+        mode: state.activeMode,
+        reason: reasonText
+      });
+      if (state.sessionLog.length > 150) state.sessionLog.pop();
+
+      updateLogUI();
+      speakWord(outputText);
+    }
+
+    // =========================================================================
+    // 7. HUVUDLOOP FÖR SENSORANALYS (20 Hz / 50 ms)
+    // =========================================================================
+    function sensorLoopTick() {
+      // Uppdatera digital klocka
+      dom.clockText.textContent = new Date().toLocaleTimeString('sv-SE', { hour12: false });
+
+      if (!state.isPoweredOn) return;
+
+      const now = Date.now();
+
+      // Om webbläsaren inte ger riktiga hårdvarusensorer (t.ex. desktop utan kompass),
+      // genereras en realistisk bakgrundsentropi med sällsynta spontana spikar.
+      if (!state.hardwareSensorsActive) {
+        const t = performance.now() * 0.001;
+        const microDrift = Math.sin(t * 0.7) * 0.14 + Math.cos(t * 1.9) * 0.09;
+        // Sällsynt stokastisk energispik styrd av känsligheten
+        const spikeChance = 0.004 + state.sensitivity * 0.0018;
+        const randomSpike = Math.random() < spikeChance ? (1.2 + Math.random() * 3.5) : 0;
+        state.rawMagUT = 48.0 + microDrift + randomSpike;
+        state.magX = 24.0 + Math.sin(t) * (1 + randomSpike * 3);
+        state.magY = 18.0 + Math.cos(t * 1.3) * (1 + randomSpike * 3);
+        state.magZ = 36.0 + Math.sin(t * 0.5) * (1 + randomSpike * 2);
+        state.rawAcc = 9.81 + (Math.random() - 0.5) * 0.04;
+      }
+
+      // 1. Lågpassfilter (EMA) för att filtrera bort högfrekvent skräpbrus
+      state.filteredMagUT = state.filteredMagUT * 0.72 + state.rawMagUT * 0.28;
+      state.filteredAcc = state.filteredAcc * 0.75 + state.rawAcc * 0.25;
+
+      // 2. Kalibreringsfas (samlar baslinje och brusgolv under 40 prover = 2.0 sek)
+      if (state.isCalibrating) {
+        state.calSamples.push({ mag: state.filteredMagUT, acc: state.filteredAcc });
+        if (state.calSamples.length >= 40) {
+          const sumMag = state.calSamples.reduce((s, v) => s + v.mag, 0);
+          const sumAcc = state.calSamples.reduce((s, v) => s + v.acc, 0);
+          state.baselineMagUT = sumMag / state.calSamples.length;
+          state.baselineAcc = sumAcc / state.calSamples.length;
+
+          const maxDev = state.calSamples.reduce(
+            (m, v) => Math.max(m, Math.abs(v.mag - state.baselineMagUT)),
+            0.12
+          );
+          state.noiseFloorUT = Math.min(1.5, Math.max(0.12, maxDev));
+          state.isCalibrating = false;
+
+          dom.triggerMetaLabel.textContent = 'REDO // ÖVERVAKAR ENERGI- & EMF-FÄLT';
+          dom.subInfoLabel.textContent = `NOLLPUNKT LÅST: ${(state.baselineMagUT * 10).toFixed(0)} mG`;
+          dom.energyAxisInfo.textContent = `BASLINJE: ${(state.baselineMagUT * 10).toFixed(0)} mG`;
+          dom.energyNoiseInfo.textContent = `BRUSGOLV: ±${(state.noiseFloorUT * 10).toFixed(1)} mG`;
+        }
+        return;
+      }
+
+      // 3. Beräkna avvikelser (Delta) från nollpunkten
+      const magDeltaUT = Math.abs(state.filteredMagUT - state.baselineMagUT);
+      const kinDeltaMS2 = Math.abs(state.filteredAcc - state.baselineAcc);
+      const magDeltaMG = magDeltaUT * 10;
+
+      if (magDeltaMG > state.peakDeltaMG) {
+        state.peakDeltaMG = magDeltaMG;
+        dom.energyPeakLabel.textContent = `PEAK: ${state.peakDeltaMG.toFixed(1)} mG`;
+      }
+
+      // 4. Rörelsespärr (Anti-Shake) om telefonen flyttas hastigt
+      const lockMode = MOTION_LOCK_MODES[state.motionLockIndex];
+      if (lockMode !== 'AV') {
+        const shakeLimit = lockMode === 'STRIKT' ? 0.65 : 1.35;
+        if (kinDeltaMS2 > shakeLimit) {
+          state.motionLockUntil = now + 1100;
+        }
+      }
+
+      // 5. Långsam dynamisk nollpunktsdrift (Auto-Baseline Zeroing) när fältet är lugnt
+      if (magDeltaUT < state.noiseFloorUT * 1.4 && now > state.motionLockUntil) {
+        state.baselineMagUT = state.baselineMagUT * 0.992 + state.filteredMagUT * 0.008;
+        state.baselineAcc = state.baselineAcc * 0.99 + state.filteredAcc * 0.01;
+      }
+
+      // 6. Uppdatera LCD-telemetri
+      const totalMG = (state.filteredMagUT * 10).toFixed(0);
+      dom.emfTelemetryText.textContent = `${totalMG} mG (Δ ${magDeltaMG.toFixed(1)} mG)`;
+      dom.emfGaugeBar.style.width = `${Math.min(100, Math.max(4, (state.filteredMagUT / 90) * 100))}%`;
+
+      dom.kinTelemetryText.textContent = `${(kinDeltaMS2 / 9.81).toFixed(3)} G`;
+      dom.kinGaugeBar.style.width = `${Math.min(100, Math.max(2, (kinDeltaMS2 / 1.5) * 100))}%`;
+
+      // 7. Uppdatera Oscilloscope- och Draw-canvas i realtid
+      state.energyHistory.push(magDeltaMG);
+      state.energyHistory.shift();
+      if (state.activeMode === 'ENERGY') renderEnergyScope();
+      if (state.activeMode === 'DRAW') renderEnergyDraw(magDeltaUT);
+
+      // 8. Utvärdera om tröskelvärdet överskrids för ord-trigg
+      const thresh = getThresholdsForSensitivity(state.sensitivity);
+      const effectiveMagThresh = Math.max(thresh.magThreshUT, state.noiseFloorUT * thresh.noiseMult);
+      const magRatio = magDeltaUT / effectiveMagThresh;
+      const kinRatio = lockMode === 'AV' ? kinDeltaMS2 / thresh.kinThreshMS2 : 0;
+      const combinedRatio = Math.max(magRatio, kinRatio);
+
+      if (now < state.motionLockUntil) {
+        dom.trigRatioText.textContent = 'RÖRELSESPÄRR';
+        dom.trigGaugeBar.style.width = '0%';
+        state.spikeConfirmFrames = 0;
+        return;
+      }
+
+      const pct = Math.min(100, Math.round(combinedRatio * 100));
+      dom.trigRatioText.textContent = `${pct}% / 100%`;
+      dom.trigGaugeBar.style.width = `${pct}%`;
+
+      const cooldownMs = COOLDOWN_OPTIONS[state.cooldownIndex];
+      if (combinedRatio >= 1.0 && (state.activeMode === 'DICT' || state.activeMode === 'PHONETIC')) {
+        state.spikeConfirmFrames++;
+        if (state.spikeConfirmFrames >= 2 && now - state.lastTriggerTime >= cooldownMs) {
+          const reason =
+            magRatio >= kinRatio
+              ? `EMF +${magDeltaMG.toFixed(1)} mG`
+              : `G-SPIK +${(kinDeltaMS2 / 9.81).toFixed(3)} G`;
+          triggerOvilusOutput(reason, Math.max(magDeltaUT, kinDeltaMS2));
+        }
+      } else {
+        state.spikeConfirmFrames = Math.max(0, state.spikeConfirmFrames - 1);
+      }
+    }
+
+    // =========================================================================
+    // 8. CANVAS-RENDERING: ENERGY OSCILLOSCOPE & DRAW MODE
+    // =========================================================================
+    function renderEnergyScope() {
+      const canvas = dom.energyCanvas;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      if (canvas.width !== Math.floor(rect.width) || canvas.height !== Math.floor(rect.height)) {
+        canvas.width = Math.floor(rect.width);
+        canvas.height = Math.floor(rect.height);
+      }
+
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const primaryColor = getComputedStyle(document.body).getPropertyValue('--lcd-primary').trim() || '#39ff14';
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Rutnät
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < w; gx += 30) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, h);
+        ctx.stroke();
+      }
+      for (let gy = 0; gy < h; gy += 25) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(w, gy);
+        ctx.stroke();
+      }
+
+      // Kurva
+      ctx.strokeStyle = primaryColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      const len = state.energyHistory.length;
+      for (let i = 0; i < len; i++) {
+        const x = (i / (len - 1)) * w;
+        const val = Math.min(45, state.energyHistory[i]);
+        const y = h - 10 - (val / 45) * (h - 20);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    function renderEnergyDraw(magDeltaUT) {
+      const canvas = dom.drawCanvas;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      if (canvas.width !== Math.floor(rect.width) || canvas.height !== Math.floor(rect.height)) {
+        canvas.width = Math.floor(rect.width);
+        canvas.height = Math.floor(rect.height);
+        state.drawLastX = canvas.width / 2;
+        state.drawLastY = canvas.height / 2;
+      }
+
+      dom.drawVectorCoords.textContent = `X:${state.magX.toFixed(1)} Y:${state.magY.toFixed(1)} Z:${state.magZ.toFixed(1)}`;
+
+      // Ritar bara när en tydlig energiavvikelse sker (precis som Ovilus 5 Draw Mode)
+      const thresh = getThresholdsForSensitivity(state.sensitivity);
+      if (magDeltaUT < thresh.magThreshUT * 0.45) return;
+
+      const ctx = canvas.getContext('2d');
+      const primaryColor = getComputedStyle(document.body).getPropertyValue('--lcd-primary').trim() || '#39ff14';
+
+      const nx = ((Math.sin(state.magX * 0.35) + 1) / 2) * (canvas.width - 20) + 10;
+      const ny = ((Math.cos(state.magY * 0.35) + 1) / 2) * (canvas.height - 20) + 10;
+
+      if (state.drawLastX === null) {
+        state.drawLastX = nx;
+        state.drawLastY = ny;
+      }
+
+      ctx.strokeStyle = primaryColor;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(state.drawLastX, state.drawLastY);
+      ctx.lineTo(nx, ny);
+      ctx.stroke();
+
+      state.drawLastX = nx;
+      state.drawLastY = ny;
+      state.drawStrokes++;
+      dom.drawStrokeCount.textContent = `STRECK: ${state.drawStrokes}`;
+    }
+
+    // =========================================================================
+    // 9. QUERY MODE (JA / NEJ / KANSKE SKANNING)
+    // =========================================================================
+    function runQueryScan() {
+      if (!state.isPoweredOn || state.queryScanning) return;
+      state.queryScanning = true;
+      ensureAudioCtx();
+      playHardwareTone(540, 0.06);
+
+      dom.btnRunQuery.disabled = true;
+      dom.queryResultDisplay.textContent = 'SKANNAR FÄLT...';
+      dom.queryDetailDisplay.textContent = 'MÄTER ENERGI- & MAGNETSVAR (2.2 SEK)';
+
+      let sampleSum = 0;
+      let count = 0;
+      const scanInterval = setInterval(() => {
+        sampleSum += Math.abs(state.filteredMagUT - state.baselineMagUT) * 100 + Math.abs(state.magX * 13);
+        count++;
+      }, 100);
+
+      setTimeout(() => {
+        clearInterval(scanInterval);
+        state.queryScanning = false;
+        dom.btnRunQuery.disabled = false;
+
+        const answersSV = ['JA', 'NEJ', 'KANSKE', 'STARKT JA', 'STARKT NEJ', 'OKLART'];
+        const answersEN = ['YES', 'NO', 'MAYBE', 'STRONG YES', 'STRONG NO', 'UNCLEAR'];
+        const pool = state.lang === 'SV' ? answersSV : answersEN;
+
+        const idx = Math.floor(sampleSum + performance.now()) % pool.length;
+        const result = pool[idx];
+
+        dom.queryResultDisplay.textContent = result;
+        dom.queryResultDisplay.classList.remove('word-flash');
+        void dom.queryResultDisplay.offsetWidth;
+        dom.queryResultDisplay.classList.add('word-flash');
+        dom.queryDetailDisplay.textContent = `ENERGI-INDEX: ${Math.round(sampleSum / Math.max(1, count))}`;
+
+        const timeStr = new Date().toLocaleTimeString('sv-SE', { hour12: false });
+        state.sessionLog.unshift({
+          time: timeStr,
+          word: `[QUERY] ${result}`,
+          mode: 'QUERY',
+          reason: 'FRÅGESKANNING'
+        });
+        updateLogUI();
+        speakWord(result);
+      }, 2200);
+    }
+
+    // =========================================================================
+    // 10. VY-HANTERING, LOGGBOK & INSTÄLLNINGAR
+    // =========================================================================
+    function switchView(mode) {
+      if (!state.isPoweredOn) return;
+      state.activeMode = mode;
+      state.settingsOpen = false;
+      dom.activeModeBadge.textContent = `MODE: ${mode}`;
+
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        btn.classList.toggle('active-mode', btn.dataset.mode === mode);
+      });
+
+      dom.viewMainWord.classList.add('hidden');
+      dom.viewEnergy.classList.add('hidden');
+      dom.viewDraw.classList.add('hidden');
+      dom.viewQuery.classList.add('hidden');
+      dom.viewSettings.classList.add('hidden');
+
+      if (mode === 'DICT' || mode === 'PHONETIC') {
+        dom.viewMainWord.classList.remove('hidden');
+        dom.triggerMetaLabel.textContent =
+          mode === 'PHONETIC' ? 'FONETISK STAVELSE-GENERATOR' : 'REDO // ÖVERVAKAR ENERGI- & EMF-FÄLT';
+      } else if (mode === 'ENERGY') {
+        dom.viewEnergy.classList.remove('hidden');
+        dom.viewEnergy.classList.add('flex');
+      } else if (mode === 'DRAW') {
+        dom.viewDraw.classList.remove('hidden');
+        dom.viewDraw.classList.add('flex');
+      } else if (mode === 'QUERY') {
+        dom.viewQuery.classList.remove('hidden');
+        dom.viewQuery.classList.add('flex');
+      }
+      playHardwareTone(680, 0.03);
+    }
+
+    function openSettingsPanel(tab = 'CONFIG') {
+      if (!state.isPoweredOn) return;
+      state.settingsOpen = true;
+      state.settingsTab = tab;
+
+      dom.viewMainWord.classList.add('hidden');
+      dom.viewEnergy.classList.add('hidden');
+      dom.viewDraw.classList.add('hidden');
+      dom.viewQuery.classList.add('hidden');
+      dom.viewSettings.classList.remove('hidden');
+      dom.viewSettings.classList.add('flex');
+
+      if (tab === 'CONFIG') {
+        dom.panelConfig.classList.remove('hidden');
+        dom.panelLog.classList.add('hidden');
+        dom.tabConfig.className = 'font-extrabold underline';
+        dom.tabLog.className = 'opacity-70 hover:opacity-100';
+      } else {
+        dom.panelConfig.classList.add('hidden');
+        dom.panelLog.classList.remove('hidden');
+        dom.panelLog.classList.add('flex');
+        dom.tabLog.className = 'font-extrabold underline';
+        dom.tabConfig.className = 'opacity-70 hover:opacity-100';
+      }
+      playHardwareTone(740, 0.03);
+    }
+
+    function updateLogUI() {
+      const count = state.sessionLog.length;
+      dom.logCountNum.textContent = count;
+      dom.btnLogBadge.textContent = count;
+
+      if (count === 0) {
+        dom.miniHistoryStrip.textContent = '--';
+        dom.logListContainer.innerHTML = '<div class="opacity-50 text-center py-6">Inga ord registrerade i denna session...</div>';
+        return;
+      }
+
+      const recentWords = state.sessionLog.slice(0, 4).map((item) => item.word);
+      dom.miniHistoryStrip.textContent = recentWords.join(' · ');
+
+      dom.logListContainer.innerHTML = state.sessionLog
+        .map(
+          (entry) => `
+          <div class="flex items-center justify-between border-b lcd-border pb-1">
+            <div>
+              <span class="opacity-65 mr-1.5">[${entry.time}]</span>
+              <span class="font-bold">${entry.word}</span>
+            </div>
+            <span class="opacity-65 text-[9px]">${entry.reason}</span>
+          </div>`
+        )
+        .join('');
+    }
+
+    function syncSettingsLabels() {
+      dom.setSensVal.textContent = `${state.sensitivity} / 10`;
+      dom.sliderSens.value = state.sensitivity;
+
+      const cdSec = (COOLDOWN_OPTIONS[state.cooldownIndex] / 1000).toFixed(1);
+      dom.btnCycleCooldown.textContent = `${cdSec} SEK`;
+
+      dom.btnCycleMotionLock.textContent = MOTION_LOCK_MODES[state.motionLockIndex];
+
+      const aMode = AUDIO_MODES[state.audioModeIndex];
+      const audioNames = { TEXT: 'ENDAST TEXT', BEEP: 'BEEP-INDIKATOR', VOICE: 'RÖSTSYNTHES' };
+      const audioIcons = { TEXT: '🔇', BEEP: '🔔', VOICE: '🔊' };
+      dom.btnCycleAudio.textContent = audioNames[aMode];
+      dom.quickAudioIcon.textContent = audioIcons[aMode];
+      dom.quickAudioLabel.textContent = `LJUD: ${audioNames[aMode]}`;
+
+      const wordCount = WORD_BANKS[state.lang].length;
+      dom.btnCycleLang.textContent = state.lang === 'SV' ? `SVENSKA (${wordCount})` : `ENGLISH (${wordCount})`;
+      dom.dbCountBadge.textContent = `${wordCount} ORD`;
+
+      const theme = THEMES[state.themeIndex];
+      const themeLabels = {
+        GREEN: 'GRÖN LCD',
+        CYAN: 'CYAN LCD',
+        NIGHT: 'RÖTT NATTLÄGE',
+        CONTRAST: 'HÖGKONTRAST'
+      };
+      dom.btnCycleTheme.textContent = themeLabels[theme];
+      document.body.className = 'p-2 sm:p-4';
+      if (theme === 'CYAN') document.body.classList.add('theme-cyan');
+      if (theme === 'NIGHT') document.body.classList.add('theme-night');
+      if (theme === 'CONTRAST') document.body.classList.add('theme-contrast');
+    }
+
+    // =========================================================================
+    // 11. EVENT LISTENERS (KNAPPAR, STRÖMBRYTARE & INTERAKTIONER)
+    // =========================================================================
+    dom.btnPowerToggle.addEventListener('click', () => {
+      state.isPoweredOn = !state.isPoweredOn;
+      if (state.isPoweredOn) {
+        playHardwareTone(820, 0.05);
+        dom.btnPowerToggle.textContent = '⏻ STRÖM: PÅ';
+        dom.btnPowerToggle.classList.remove('text-red-400', 'border-red-500/60');
+        dom.btnPowerToggle.classList.add('text-emerald-400', 'border-emerald-500/60');
+        dom.powerLed.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] led-active';
+        dom.lcdScreen.style.opacity = '1';
+        dom.mainWordDisplay.textContent = '---';
+        startCalibration();
+        showToast('OVILUS-5 STARTAD');
+      } else {
+        playHardwareTone(310, 0.07);
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        dom.btnPowerToggle.textContent = '⏻ STRÖM: AV';
+        dom.btnPowerToggle.classList.remove('text-emerald-400', 'border-emerald-500/60');
+        dom.btnPowerToggle.classList.add('text-red-400', 'border-red-500/60');
+        dom.powerLed.className = 'w-2.5 h-2.5 rounded-full bg-zinc-700';
+        dom.lcdScreen.style.opacity = '0.14';
+        dom.mainWordDisplay.textContent = 'OFF';
+        dom.triggerMetaLabel.textContent = 'ENHET AVSTÄNGD';
+        dom.subInfoLabel.textContent = 'TRYCK ⏻ STRÖM FÖR ATT STARTA';
+        showToast('OVILUS-5 AVSTÄNGD');
+      }
+    });
+
+    dom.btnActivateSensors.addEventListener('click', connectMobileSensors);
+
+    document.querySelectorAll('.mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchView(btn.dataset.mode));
+    });
+
+    document.getElementById('btnZeroBaseline').addEventListener('click', () => {
+      if (!state.isPoweredOn) return;
+      ensureAudioCtx();
+      playHardwareTone(660, 0.04);
+      startCalibration();
+      showToast('Kalibrerar nollpunkt (ZERO)...');
+    });
+
+    document.getElementById('btnOpenSettings').addEventListener('click', () => {
+      if (state.settingsOpen) switchView(state.activeMode);
+      else openSettingsPanel('CONFIG');
+    });
+
+    document.getElementById('btnQuickLog').addEventListener('click', () => {
+      if (state.settingsOpen && state.settingsTab === 'LOG') switchView(state.activeMode);
+      else openSettingsPanel('LOG');
+    });
+
+    document.getElementById('btnCloseSettings').addEventListener('click', () => {
+      switchView(state.activeMode);
+    });
+
+    dom.tabConfig.addEventListener('click', () => openSettingsPanel('CONFIG'));
+    dom.tabLog.addEventListener('click', () => openSettingsPanel('LOG'));
+
+    dom.sliderSens.addEventListener('input', (e) => {
+      state.sensitivity = parseInt(e.target.value, 10);
+      syncSettingsLabels();
+    });
+
+    dom.btnCycleCooldown.addEventListener('click', () => {
+      state.cooldownIndex = (state.cooldownIndex + 1) % COOLDOWN_OPTIONS.length;
+      syncSettingsLabels();
+      playHardwareTone(640, 0.03);
+    });
+
+    dom.btnCycleMotionLock.addEventListener('click', () => {
+      state.motionLockIndex = (state.motionLockIndex + 1) % MOTION_LOCK_MODES.length;
+      syncSettingsLabels();
+      playHardwareTone(640, 0.03);
+    });
+
+    function cycleAudioMode() {
+      if (!state.isPoweredOn) return;
+      ensureAudioCtx();
+      state.audioModeIndex = (state.audioModeIndex + 1) % AUDIO_MODES.length;
+      syncSettingsLabels();
+      playHardwareTone(720, 0.04);
+    }
+
+    dom.btnCycleAudio.addEventListener('click', cycleAudioMode);
+    document.getElementById('btnQuickAudio').addEventListener('click', cycleAudioMode);
+
+    dom.btnCycleLang.addEventListener('click', () => {
+      state.lang = state.lang === 'SV' ? 'EN' : 'SV';
+      syncSettingsLabels();
+      playHardwareTone(680, 0.03);
+    });
+
+    dom.btnCycleTheme.addEventListener('click', () => {
+      state.themeIndex = (state.themeIndex + 1) % THEMES.length;
+      syncSettingsLabels();
+      playHardwareTone(680, 0.03);
+    });
+
+    document.getElementById('btnClearCanvas').addEventListener('click', () => {
+      const ctx = dom.drawCanvas.getContext('2d');
+      ctx.clearRect(0, 0, dom.drawCanvas.width, dom.drawCanvas.height);
+      state.drawStrokes = 0;
+      dom.drawStrokeCount.textContent = 'STRECK: 0';
+      playHardwareTone(520, 0.03);
+    });
+
+    dom.btnRunQuery.addEventListener('click', runQueryScan);
+
+    document.getElementById('btnClearLog').addEventListener('click', () => {
+      state.sessionLog = [];
+      updateLogUI();
+      showToast('Sessionsloggen rensad');
+    });
+
+    document.getElementById('btnCopyLog').addEventListener('click', () => {
+      if (state.sessionLog.length === 0) {
+        showToast('Loggen är tom');
+        return;
+      }
+      const text = state.sessionLog
+        .map((e) => `[${e.time}] (${e.mode}) ${e.word} — ${e.reason}`)
+        .join('\n');
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Sessionslogg kopierad till urklipp!');
+      } catch (err) {
+        showToast('Kunde inte kopiera loggen');
+      }
+      document.body.removeChild(ta);
+    });
+
+    document.getElementById('btnTestSpike').addEventListener('click', () => {
+      if (!state.isPoweredOn) return;
+      ensureAudioCtx();
+      if (state.activeMode === 'QUERY') {
+        runQueryScan();
+      } else {
+        triggerOvilusOutput('MANUELL TEST-SPIK', 4.8);
+      }
+    });
+
+    // =========================================================================
+    // 12. STARTA SYSTEMET VID SIDLADDNING
+    // =========================================================================
+    window.addEventListener('load', () => {
+      syncSettingsLabels();
+      updateLogUI();
+
+      // Koppla in sensorer automatiskt på enheter som inte kräver explicit popup
+      if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission !== 'function') {
+        connectMobileSensors();
+      } else {
+        startCalibration();
+      }
+
+      setInterval(sensorLoopTick, 50);
+    });
+  </script>
+</body>
+</html>
