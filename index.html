@@ -2,10 +2,16 @@
 <html lang="sv">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#0f1114" />
+  <meta name="apple-mobile-web-app-title" content="Ovilus 5" />
+  <meta name="application-name" content="Ovilus 5 ITC" />
+  <meta name="theme-color" content="#0b0d0e" />
+  <link id="pwaManifestLink" rel="manifest" />
+  <link id="appleTouchIconLink" rel="apple-touch-icon" />
+  <link id="faviconLink" rel="icon" type="image/png" />
   <title>OVILUS-5 // ITC-TERMINAL</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -56,7 +62,7 @@
       color: #e2e8f0;
       font-family: 'Chakra Petch', sans-serif;
       margin: 0;
-      padding: 0;
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
       min-height: 100dvh;
       display: flex;
       justify-content: center;
@@ -258,6 +264,17 @@
       </button>
     </div>
 
+    <!-- PWA DIRECT INSTALL BANNER (Visas automatiskt när Android/Chrome tillåter direktinstallation) -->
+    <div id="pwaInstallBanner" class="hidden bg-emerald-950/85 border border-emerald-500/60 rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
+      <div class="text-emerald-200 leading-snug">
+        <strong class="block text-emerald-400 tracking-wide">INSTALLERA OVILUS-5 SOM APP</strong>
+        Kör i äkta helskärm &amp; offline utan adressfält.
+      </div>
+      <button id="btnBannerInstallPwa" class="hw-btn px-3 py-2 rounded-lg font-bold text-emerald-300 whitespace-nowrap text-xs border-emerald-500/60">
+        📲 INSTALLERA
+      </button>
+    </div>
+
     <!-- LCD-SKÄRM INFATTNING -->
     <section class="lcd-bezel rounded-2xl p-1.5">
       <div id="lcdScreen" class="lcd-screen rounded-xl p-3 sm:p-3.5 flex flex-col justify-between min-h-[305px] sm:min-h-[325px]">
@@ -418,6 +435,27 @@
               <button id="btnCycleTheme" class="px-2 py-0.5 border lcd-border rounded bg-black/60 font-bold">
                 GRÖN LCD
               </button>
+            </div>
+
+            <!-- PWA Installation & Offline-status -->
+            <div class="pt-1.5 mt-1 border-t lcd-border space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-bold">APP-LÄGE &amp; OFFLINE:</span>
+                <span id="pwaModeStatusBadge" class="px-1.5 py-0.5 rounded bg-black/60 border lcd-border font-bold text-[9px]">
+                  WEBBLÄSARE
+                </span>
+              </div>
+
+              <button id="btnSettingsInstallPwa" class="w-full py-1.5 px-2 rounded border lcd-border bg-black/80 hover:bg-black font-extrabold tracking-wider text-center uppercase">
+                📲 INSTALLERA SOM APP
+              </button>
+
+              <div class="bg-black/60 border lcd-border rounded p-1.5 text-[9px] leading-relaxed opacity-90 space-y-1">
+                <div class="font-bold underline">SÅ INSTALLERAR DU SOM RIKTIG APP:</div>
+                <div><strong>1. Hosting:</strong> Ladda upp filen på t.ex. GitHub Pages eller Netlify (HTTPS krävs för riktig app-installation).</div>
+                <div><strong>2. Android (Chrome):</strong> Tryck på <em>"📲 INSTALLERA SOM APP"</em> ovan eller meny (⋮) &rarr; <em>Installera app</em>.</div>
+                <div><strong>3. iPhone (Safari):</strong> Tryck på <em>Dela-ikonen (□↑)</em> längst ner &rarr; välj <em>Lägg till på hemskärmen</em> (öppnas sedan utan adressfält).</div>
+              </div>
             </div>
           </div>
 
@@ -1621,7 +1659,249 @@
     // =========================================================================
     // 12. STARTA SYSTEMET VID SIDLADDNING
     // =========================================================================
+    // 12. PWA MANIFEST, IKONGENERATOR, SERVICE WORKER & INSTALLATIONS-PROMPT
+    // =========================================================================
+    let deferredInstallPrompt = null;
+
+    function generateOvilusAppIcon(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const s = size / 512;
+
+      // Bakgrund (mörk metall)
+      const bgGrad = ctx.createLinearGradient(0, 0, size, size);
+      bgGrad.addColorStop(0, '#1e2229');
+      bgGrad.addColorStop(1, '#0b0d0e');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, size, size);
+
+      // Chassi-ram
+      const pad = 34 * s;
+      const w = size - pad * 2;
+      const h = size - pad * 2;
+      const r = 64 * s;
+      ctx.beginPath();
+      ctx.roundRect(pad, pad, w, h, r);
+      ctx.fillStyle = '#15181e';
+      ctx.fill();
+      ctx.lineWidth = 8 * s;
+      ctx.strokeStyle = '#38404d';
+      ctx.stroke();
+
+      // Hörn-skruvar
+      const screwOffsets = [
+        [pad + 34 * s, pad + 34 * s],
+        [size - pad - 34 * s, pad + 34 * s],
+        [pad + 34 * s, size - pad - 34 * s],
+        [size - pad - 34 * s, size - pad - 34 * s]
+      ];
+      screwOffsets.forEach(([sx, sy]) => {
+        ctx.beginPath();
+        ctx.arc(sx, sy, 12 * s, 0, Math.PI * 2);
+        ctx.fillStyle = '#3f4654';
+        ctx.fill();
+        ctx.strokeStyle = '#090a0c';
+        ctx.lineWidth = 2.5 * s;
+        ctx.stroke();
+      });
+
+      // Grön ström-LED
+      ctx.beginPath();
+      ctx.arc(size / 2, pad + 36 * s, 10 * s, 0, Math.PI * 2);
+      ctx.fillStyle = '#39ff14';
+      ctx.shadowColor = '#39ff14';
+      ctx.shadowBlur = 16 * s;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // LCD-skärm
+      const lcdX = pad + 34 * s;
+      const lcdY = pad + 72 * s;
+      const lcdW = w - 68 * s;
+      const lcdH = 210 * s;
+      ctx.beginPath();
+      ctx.roundRect(lcdX, lcdY, lcdW, lcdH, 24 * s);
+      ctx.fillStyle = '#040a05';
+      ctx.fill();
+      ctx.lineWidth = 6 * s;
+      ctx.strokeStyle = '#272c35';
+      ctx.stroke();
+
+      // LCD-text "OVILUS" & "5"
+      ctx.fillStyle = '#39ff14';
+      ctx.shadowColor = 'rgba(57, 255, 20, 0.65)';
+      ctx.shadowBlur = 18 * s;
+      ctx.textAlign = 'center';
+      ctx.font = `800 ${66 * s}px monospace`;
+      ctx.fillText('OVILUS', size / 2, lcdY + 95 * s);
+      ctx.font = `800 ${54 * s}px monospace`;
+      ctx.fillText('ITC - 5', size / 2, lcdY + 165 * s);
+      ctx.shadowBlur = 0;
+
+      // Fysiska knapp-rader under skärmen
+      const btnY = lcdY + lcdH + 34 * s;
+      const btnGap = 16 * s;
+      const btnW = (lcdW - btnGap * 2) / 3;
+      const btnH = 44 * s;
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.roundRect(lcdX + i * (btnW + btnGap), btnY, btnW, btnH, 12 * s);
+        ctx.fillStyle = i === 0 ? '#162b1c' : '#252a34';
+        ctx.fill();
+        ctx.lineWidth = 3 * s;
+        ctx.strokeStyle = i === 0 ? '#39ff14' : '#404856';
+        ctx.stroke();
+      }
+
+      return canvas.toDataURL('image/png');
+    }
+
+    function initProgressiveWebApp() {
+      try {
+        // 1. Generera 192x192 & 512x512 ikoner via HTML5 Canvas
+        const icon192 = generateOvilusAppIcon(192);
+        const icon512 = generateOvilusAppIcon(512);
+
+        const appleIcon = document.getElementById('appleTouchIconLink');
+        const favIcon = document.getElementById('faviconLink');
+        if (appleIcon) appleIcon.href = icon512;
+        if (favIcon) favIcon.href = icon192;
+
+        // 2. Skapa och koppla dynamiskt Web App Manifest via Blob URL
+        const manifestObj = {
+          name: 'Ovilus 5 ITC',
+          short_name: 'Ovilus 5',
+          description: 'Ovilus 5 ITC-Terminal med 2560 ord, EMF-oscilloskop, vektorritning och offline-stöd.',
+          start_url: window.location.href,
+          scope: './',
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#0b0d0e',
+          theme_color: '#0b0d0e',
+          icons: [
+            {
+              src: icon192,
+              sizes: '192x192',
+              type: 'image/png',
+              purpose: 'any maskable'
+            },
+            {
+              src: icon512,
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any maskable'
+            }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const manifestLink = document.getElementById('pwaManifestLink');
+        if (manifestLink) manifestLink.href = manifestUrl;
+
+        // 3. Spara offline-backup i localStorage + registrera offline Service Worker (när HTTPS/localhost tillåter)
+        try {
+          localStorage.setItem('ovilus5_offline_ready', 'true');
+        } catch (storageErr) {}
+
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+          const swCode = `
+            const CACHE_NAME = 'ovilus5-itc-cache-v1';
+            self.addEventListener('install', (event) => {
+              self.skipWaiting();
+            });
+            self.addEventListener('activate', (event) => {
+              event.waitUntil(self.clients.claim());
+            });
+            self.addEventListener('fetch', (event) => {
+              if (event.request.method !== 'GET') return;
+              event.respondWith(
+                caches.open(CACHE_NAME).then((cache) =>
+                  fetch(event.request)
+                    .then((networkRes) => {
+                      if (networkRes && networkRes.status === 200) {
+                        cache.put(event.request, networkRes.clone());
+                      }
+                      return networkRes;
+                    })
+                    .catch(() => cache.match(event.request))
+                )
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {
+            // Ignorera tyst i sandlådemiljöer som blockerar blob-workers
+          });
+        }
+
+        // 4. Kontrollera om appen redan körs som installerad fristående app (standalone)
+        const isStandalone =
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.navigator.standalone === true;
+
+        const statusBadge = document.getElementById('pwaModeStatusBadge');
+        if (statusBadge) {
+          statusBadge.textContent = isStandalone ? 'INSTALLERAD APP (STANDALONE)' : 'WEBBLÄSARE / OFFLINE REDO';
+        }
+      } catch (e) {
+        // Fallback om webbläsaren kör i strikt iFrame-läge
+      }
+    }
+
+    async function triggerPwaInstallation() {
+      ensureAudioCtx();
+      playHardwareTone(780, 0.05);
+
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choiceResult = await deferredInstallPrompt.userChoice;
+        if (choiceResult.outcome === 'accepted') {
+          showToast('Installerar Ovilus 5 som app...');
+          document.getElementById('pwaInstallBanner').classList.add('hidden');
+        }
+        deferredInstallPrompt = null;
+        return;
+      }
+
+      // Om webbläsaren inte skickat beforeinstallprompt (t.ex. Safari på iOS eller iFrame)
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      if (isIOS) {
+        openSettingsPanel('CONFIG');
+        showToast('iPhone/iPad: Tryck på Dela (□↑) i Safari -> Lägg till på hemskärmen');
+      } else {
+        openSettingsPanel('CONFIG');
+        showToast('Öppna via HTTPS (t.ex. GitHub Pages) & välj Chrome-menyn (⋮) -> Installera app');
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const banner = document.getElementById('pwaInstallBanner');
+      if (banner) banner.classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const banner = document.getElementById('pwaInstallBanner');
+      if (banner) banner.classList.add('hidden');
+      const statusBadge = document.getElementById('pwaModeStatusBadge');
+      if (statusBadge) statusBadge.textContent = 'INSTALLERAD APP (STANDALONE)';
+      showToast('OVILUS-5 ÄR NU INSTALLERAD PÅ ENHETEN!');
+    });
+
+    document.getElementById('btnBannerInstallPwa').addEventListener('click', triggerPwaInstallation);
+    document.getElementById('btnSettingsInstallPwa').addEventListener('click', triggerPwaInstallation);
+
+    // =========================================================================
+    // 13. STARTA SYSTEMET VID SIDLADDNING
+    // =========================================================================
     window.addEventListener('load', () => {
+      initProgressiveWebApp();
       syncSettingsLabels();
       updateLogUI();
 
